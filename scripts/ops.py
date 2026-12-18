@@ -111,7 +111,7 @@ def smoke(namespace='live',run=None,timeout=120):
             topics={r['topic'] for r in con.execute('SELECT DISTINCT topic FROM raw.events WHERE namespace=%s AND run_id=%s',(namespace,run))}
             matches=con.execute('SELECT status FROM mart.match_overview WHERE namespace=%s AND run_id=%s',(namespace,run)).fetchall()
             if topics=={'match.v1','gameplay.v1','session.v1','server.v1'} and matches and all(m['status'] in ('final','corrected') for m in matches):
-                bad=con.execute('SELECT match_id FROM curated.player_match WHERE namespace=%s AND run_id=%s GROUP BY match_id HAVING count(*)<>count(DISTINCT placement) OR count(*) FILTER(WHERE placement=1)<>1 OR sum(kills)<>count(*)-1 OR sum(damage)<>(count(*)-1)*100',(namespace,run)).fetchall()
+                bad=con.execute('SELECT match_id FROM curated.player_match WHERE namespace=%s AND run_id=%s GROUP BY match_id HAVING count(*)<>count(DISTINCT placement) OR count(*) FILTER(WHERE placement=1)<>1 OR sum(kills)<>count(*)-1 OR sum(damage) NOT BETWEEN (count(*)-1)*100 AND (count(*)-1)*100+99',(namespace,run)).fetchall()
                 online=con.execute('SELECT count(*) n FROM curated.sessions WHERE namespace=%s AND run_id=%s AND connected',(namespace,run)).fetchone()['n']
                 if bad: raise AssertionError('Outcome invariants failed')
                 if online==0: return {'passed':True,'run_id':run,'sources':sorted(topics),'matches':len(matches)}

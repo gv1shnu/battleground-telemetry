@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena replays · Battleground Telemetry</title>
+<meta name="description" content="Watch synthetic 2D battle-royale matches played by simple bots. The same matches feed the Battleground Telemetry data pipeline.">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --text: #1c1d21; --muted: #5d606b;
+  --border: #e3e3df; --accent: #c98a12; --accent-soft: #fbf1dc; --code: #f0efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111318; --surface: #1a1d24; --text: #e9e9ec; --muted: #a0a3ad;
+          --border: #2a2e38; --accent: #e8ad3c; --accent-soft: #2b2416; --code: #22262f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+a { color: var(--accent); }
+h1 { font-size: 28px; margin: 0 0 4px; }
+.lede { color: var(--muted); margin: 0 0 16px; max-width: 760px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 8px; background: #2f3a2a; cursor: crosshair; touch-action: manipulation; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.controls input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
+button, select { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--code); color: var(--text); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1c1d21; font-weight: 600; min-width: 76px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--code); border-radius: 8px; padding: 8px; text-align: center; }
+.stat b { display: block; font-size: 20px; color: var(--accent); }
+.stat span { font-size: 12px; color: var(--muted); }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+ol, ul { margin: 0; padding-left: 0; list-style: none; font-size: 14px; }
+li { padding: 3px 6px; border-radius: 6px; display: flex; justify-content: space-between; gap: 8px; cursor: pointer; }
+li:hover, li.sel { background: var(--accent-soft); }
+.feed li { cursor: default; color: var(--muted); }
+.feed li b { color: var(--text); font-weight: 600; }
+.card { font-size: 14px; color: var(--muted); min-height: 44px; }
+.card b { color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+.note { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 16px; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a href="../">← Battleground Telemetry</a>
+  <h1>Arena replays</h1>
+  <p class="lede">Synthetic 2D battle-royale matches, played by simple rule-based bots. Each bot loots, fights whoever is in range and keeps inside a shrinking safe zone. The same engine produces the events that the telemetry pipeline processes, so what you watch here is the kind of data the dashboards show.</p>
+
+  <div class="layout">
+    <div class="panel">
+      <canvas id="map" width="900" height="900" aria-label="Top-down map of the match"></canvas>
+      <div class="controls">
+        <button id="play" class="primary">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Match time">
+        <span id="clock" class="muted">0:00</span>
+        <select id="speed" aria-label="Playback speed">
+          <option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option>
+          <option value="10">10×</option><option value="25">25×</option>
+        </select>
+        <select id="match" aria-label="Choose a match"></select>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:#f4f1e8"></span>bot (ring = health)</span>
+        <span><span class="dot" style="background:#5bc0eb"></span>armour</span>
+        <span><span class="dot" style="background:#e8ad3c"></span>loot</span>
+        <span>dashed circle = next safe zone</span>
+        <span>click a bot to follow it</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><b id="alive">–</b><span>alive</span></div>
+        <div class="stat"><b id="phase">–</b><span>zone phase</span></div>
+        <div class="stat"><b id="shots">–</b><span>shots fired</span></div>
+      </div>
+      <h2>Following</h2>
+      <div id="card" class="card">Click a bot on the map or in the leaderboard.</div>
+      <h2>Most kills so far</h2>
+      <ol id="board"></ol>
+      <h2>Kill feed</h2>
+      <ul id="feed" class="feed"></ul>
+    </div>
+  </div>
+
+  <p class="note">All players, weapons and matches are synthetic and generated from a seed, so a replay is exactly repeatable. Event data from these matches can be exported as CSV, or streamed through Kafka and Flink with <code>ENGINE=arena</code>. This is an original arena with no affiliation to any commercial game.</p>
+</main>
+<script src="arena.js"></script>
+</body>
+</html>

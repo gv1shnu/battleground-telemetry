@@ -1,0 +1,26 @@
+[
+ {
+  "file": "match-1.json",
+  "seed": 1,
+  "players": 100,
+  "winner": "player-074",
+  "winner_kills": 6,
+  "length_s": 848.0
+ },
+ {
+  "file": "match-2.json",
+  "seed": 2,
+  "players": 100,
+  "winner": "player-039",
+  "winner_kills": 11,
+  "length_s": 971.0
+ },
+ {
+  "file": "match-3.json",
+  "seed": 3,
+  "players": 40,
+  "winner": "player-033",
+  "winner_kills": 5,
+  "length_s": 916.5
+ }
+]

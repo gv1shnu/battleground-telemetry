@@ -34,6 +34,10 @@ flowchart LR
   PR[Prometheus metrics] --> P
 ```
 
+## Watch a match
+
+An original top-down arena, played by simple rule-based bots, produces the gameplay. Matches are saved as replays you can watch in the browser: [**arena replays**](https://www.vishnugandarapu.in/battleground-telemetry/arena/). Bots loot, fight whoever is in range and stay inside a shrinking safe zone. The same engine can feed the pipeline (`ENGINE=arena`) and export tidy CSV tables for practice in Excel, Tableau or pandas. See [docs/arena.md](docs/arena.md).
+
 ## Dashboards
 
 | Live Leaderboard | Match Operations |
@@ -70,7 +74,8 @@ For an Apple Silicon host without Docker, the local test setup uses an isolated 
 
 ## Project map
 
-- `simulator/`, `contracts/`: four independent source schedules, shared match invariants, Pydantic/versioned JSON contracts.
+- `simulator/`, `contracts/`: four independent source schedules, shared match invariants, Pydantic/versioned JSON contracts. `simulator/arena.py` is the 2D arena engine; `simulator/replay.py` saves replays and CSVs.
+- `site/arena/`: static replay viewer (plain JavaScript and canvas).
 - `streaming/`: Flink validation, Kafka watermarks/idleness, side outputs, keyed TTL deduplication, windows, persistent checkpoints and idempotent JDBC sinks.
 - `warehouse/`: canonical facts, manifest reconciliation, revisioned sessions, server windows, live mart views and separate database roles.
 - `superset/`: pinned application image, secure local initialization and reproducible authoring of four dashboards; no manual chart assembly.
