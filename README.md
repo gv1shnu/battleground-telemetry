@@ -2,7 +2,15 @@
 
 **Real-time analytics for a synthetic battle-royale game: four event sources stream through Kafka and Flink into PostgreSQL and four live Apache Superset dashboards.**
 
-`Python` · `Kafka (KRaft)` · `Flink (Java)` · `PostgreSQL` · `Apache Superset` · `dbt` · `Airflow` · `Prometheus` · `Docker Compose`
+![Python](https://img.shields.io/badge/python-3.11-3776AB)
+![Kafka](https://img.shields.io/badge/kafka-KRaft-231F20)
+![Flink](https://img.shields.io/badge/flink-1.20%20%28Java%2017%29-E6526F)
+![PostgreSQL](https://img.shields.io/badge/postgres-16-4169E1)
+![Apache Superset](https://img.shields.io/badge/superset-5.0-20A6C9)
+![dbt](https://img.shields.io/badge/dbt-1.9-FF694B)
+![Airflow](https://img.shields.io/badge/airflow-2.10-017CEE)
+![Prometheus](https://img.shields.io/badge/prometheus-3.2-E6522C)
+![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED)
 
 [**Project showcase page**](https://www.vishnugandarapu.in/battleground-telemetry/) · [Architecture](docs/architecture.md) · [Acceptance evidence](docs/acceptance.md) · [Demo script](docs/demo.md)
 
