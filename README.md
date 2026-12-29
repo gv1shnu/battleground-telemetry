@@ -18,6 +18,8 @@
 
 All gameplay and server data is synthetic. There is no official PUBG affiliation or official scoring formula.
 
+[**Explore the synthetic sample**](kaggle/README.md) · [Run the 106ms anomaly detection notebook](kaggle/notebook/106ms-streaming-telemetry.ipynb) · 100,000 match events and 24,000 labeled server readings, with no Docker setup.
+
 ## Highlights
 
 - **Correct under messy delivery.** Out-of-order, duplicated, late and malformed events are handled explicitly. Flink validates contracts, deduplicates keyed identities with a 24-hour TTL, tracks event-time watermarks and routes rejects to a dead-letter topic. Results stay *provisional* until the immutable facts match the source manifest, then become *final*.
