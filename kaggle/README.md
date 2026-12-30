@@ -1,5 +1,7 @@
 # Battleground Telemetry · Synthetic match events
 
+[Kaggle dataset](https://www.kaggle.com/datasets/chaotickaggler/battleground-telemetry) · [Run the notebook on Kaggle](https://www.kaggle.com/code/chaotickaggler/106ms-streaming-telemetry-eda-anomaly-detection)
+
 ![Synthetic Battleground Telemetry with a highlighted latency spike](dataset-cover-image.png)
 
 **Can a latency alert catch a slow game loop?** Explore 100 four-minute matches, 24,000 one-second server observations and 95 labeled incidents. [Read the executed notebook](notebook/106ms-streaming-telemetry.ipynb) for a chronological comparison of two alert rules.
@@ -53,4 +55,4 @@ A labeled incident is a contiguous run of the same non-normal type within a matc
 
 The title refers to the [project's separate 106 ms processing benchmark](../docs/acceptance.md#bounded-benchmark). The synthetic network measurements cannot reproduce that benchmark. Use the sample for learning, not for claims about real-world reliability.
 
-Published for @chaotickaggler under the [repository license](../LICENSE).
+The dataset on Kaggle uses the [repository’s MIT license](../LICENSE). Kaggle publishes the notebook under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
