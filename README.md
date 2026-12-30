@@ -44,6 +44,10 @@ flowchart LR
   PR[Prometheus metrics] --> P
 ```
 
+## Watch a match
+
+An original top-down arena, played by simple rule-based bots, produces the gameplay. Matches are saved as replays you can watch in the browser: [**arena replays**](https://www.vishnugandarapu.in/battleground-telemetry/arena/). Bots loot, fight whoever is in range and stay inside a shrinking safe zone. The same engine can feed the pipeline (`ENGINE=arena`) and export tidy CSV tables for practice in Excel, Tableau or pandas. See [docs/arena.md](docs/arena.md).
+
 ## Dashboards
 
 | Live Leaderboard | Match Operations |

@@ -12,6 +12,7 @@ from confluent_kafka import Producer
 from prometheus_client import Counter, Gauge, start_http_server
 from simulator.contracts import validate, TOPICS
 from simulator.engine import Match
+from simulator.arena import Arena
 
 SENT = Counter('producer_delivered', 'Broker-acknowledged deliveries, including duplicate injection', ['source'])
 FAIL = Counter('producer_delivery_errors', 'Delivery failures', ['source'])
@@ -101,9 +102,14 @@ async def run():
     regions = os.getenv('REGIONS','ap-south,eu-west').split(',')
     fault = os.getenv('SCENARIO','normal')
     sources = {n: Source(n, run_id, fault) for n in TOPICS}
-    matches = [dict(id=f'match-{i+1}', server=f'server-{i%2+1}', region=regions[(i%2)%len(regions)], model=Match(seed+i,count), start=time.monotonic(), done=False, finished=False, sessions={}) for i in range(concurrent)]
+    # ENGINE=arena plays a spatial 2D match (real positions, loot, zone); ENGINE=classic keeps the original random duels.
+    engine = os.getenv('ENGINE','classic')
+    if engine not in ('classic','arena'):
+        raise ValueError('ENGINE must be classic or arena')
+    model = (lambda s: Arena(s,count,duration*6)) if engine=='arena' else (lambda s: Match(s,count))
+    matches = [dict(id=f'match-{i+1}', server=f'server-{i%2+1}', region=regions[(i%2)%len(regions)], model=model(seed+i), start=time.monotonic(), done=False, finished=False, sessions={}) for i in range(concurrent)]
     ACTIVE.set(1)
-    print(json.dumps({'run_id':run_id,'seed':seed,'simulated':True}), flush=True)
+    print(json.dumps({'run_id':run_id,'seed':seed,'engine':engine,'simulated':True}), flush=True)
     async def coordinator():
         s=sources['match']
         for m in matches:
@@ -113,9 +119,12 @@ async def run():
         while not all(m['finished'] for m in matches):
             for m in matches:
                 elapsed=time.monotonic()-m['start']
-                phase=min(5,int(elapsed/duration*5)+1)
+                if engine=='arena':
+                    phase,radius=m['model'].phase,m['model'].zone_radius
+                else:
+                    phase=min(5,int(elapsed/duration*5)+1);radius=1000/phase
                 if (m['id'],phase) not in zones:
-                    s.emit(m,'zone_changed',dict(phase=phase,radius_m=1000/phase))
+                    s.emit(m,'zone_changed',dict(phase=phase,radius_m=radius))
                     zones.add((m['id'],phase))
                 if m['done'] and not m['finished']:
                     ids=sources['gameplay'].ids[m['id']]
@@ -135,11 +144,18 @@ async def run():
             for m in matches:
                 if m['done']: continue
                 elapsed=tick_index*tick
-                if elapsed >= next_action[m['id']]:
+                if engine=='arena':
+                    # Arena time runs six times faster than the wall clock, like simulation_elapsed_seconds.
+                    while not m['model'].finished and m['model'].time < elapsed*6:
+                        for kind,p,payload in m['model'].step(): s.emit(m,kind,payload,p)
+                elif elapsed >= next_action[m['id']]:
                     for kind,p,payload in m['model'].step(): s.emit(m,kind,payload,p)
                     next_action[m['id']]+=duration/(2*(count-1))
                 if len(m['model'].alive)==1:
                     m['done']=True
+                elif engine=='arena':
+                    player=positions.choice(m['model'].alive); x,y=m['model'].position(player)
+                    s.emit(m,'player_position_sample',dict(x=x,y=y,alive=len(m['model'].alive)),player)
                 else:
                     s.emit(m,'player_position_sample',dict(x=positions.uniform(0,1000),y=positions.uniform(0,1000),alive=len(m['model'].alive)), positions.choice(m['model'].alive))
             tick_index+=1
